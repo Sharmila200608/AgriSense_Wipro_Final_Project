@@ -1,0 +1,11 @@
+@model RegisterVm
+@{ ViewData["Title"] = "Register"; }
+<div class="auth-wrap"><div class="row g-0">
+<div class="col-md-5 d-none d-md-block"><div class="auth-art h-100"><div class="eyebrow mb-2">Join AgriSense</div><h2>Better decisions, field by field.</h2><p class="opacity-75 mb-0">Free farmer account. Your data stays private to you.</p></div></div>
+<div class="col-md-7"><div class="auth-form"><h3 class="mb-4">Create farmer account</h3>
+<form method="post"><div asp-validation-summary="All" class="text-danger small"></div>
+<div class="mb-3"><label class="form-label">Full name</label><input asp-for="FullName" class="form-control"></div>
+<div class="mb-3"><label class="form-label">Email</label><input asp-for="Email" type="email" class="form-control"></div>
+<div class="mb-3"><label class="form-label">Password</label><input asp-for="Password" class="form-control"><div class="form-text">Min 8 chars with upper, lower, digit and symbol.</div></div>
+<button class="btn btn-leaf w-100">Register</button></form>
+<p class="text-center small mt-3 mb-0">Have an account? <a asp-action="Login">Sign in</a></p></div></div></div></div>

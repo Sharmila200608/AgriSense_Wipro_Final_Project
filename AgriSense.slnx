@@ -1,0 +1,11 @@
+<Solution>
+  <Project Path="src/AgriSense.Shared/AgriSense.Shared.csproj" />
+  <Project Path="src/AgriSense.Auth/AgriSense.Auth.csproj" />
+  <Project Path="src/AgriSense.Field/AgriSense.Field.csproj" />
+  <Project Path="src/AgriSense.Sensor/AgriSense.Sensor.csproj" />
+  <Project Path="src/AgriSense.Advisory/AgriSense.Advisory.csproj" />
+  <Project Path="src/AgriSense.Functions/AgriSense.Functions.csproj" />
+  <Project Path="src/AgriSense.Gateway/AgriSense.Gateway.csproj" />
+  <Project Path="src/AgriSense.Web/AgriSense.Web.csproj" />
+  <Project Path="tests/AgriSense.Tests/AgriSense.Tests.csproj" />
+</Solution>

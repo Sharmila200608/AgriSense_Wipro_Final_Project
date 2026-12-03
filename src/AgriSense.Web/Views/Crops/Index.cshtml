@@ -1,0 +1,5 @@
+@model List<Crop>
+@{ ViewData["Title"] = "Crops"; }
+<div class="page-head"><h3>Crop catalogue</h3>@if (User.IsInRole("Admin") || User.IsInRole("Agronomist")) {<a class="btn btn-leaf btn-sm" asp-action="Create"><i class="bi bi-plus-lg"></i> Add crop</a>}</div>
+<div class="row g-4">@foreach (var c in Model) {<div class="col-6 col-md-4 col-xl-3"><div class="crop-card"><div class="tile"><span class="chip">@(c.Category ?? "Crop")</span>@CropArt.Emoji(c.Name)</div>
+<div class="body"><h5>@c.Name</h5><small class="text-muted">@c.GrowingDays growing days<br>Used on @c.FieldCount field(s)</small></div></div></div>}</div>

@@ -1,0 +1,6 @@
+@model List<Farm>
+@{ ViewData["Title"] = "Farms"; }
+<div class="page-head"><h3>Farms</h3><div class="d-flex gap-2"><input class="form-control form-control-sm" placeholder="Search..." data-filter="#t"><a class="btn btn-leaf btn-sm text-nowrap" asp-action="Create"><i class="bi bi-plus-lg"></i> Add farm</a></div></div>
+@if (!Model.Any()) {<div class="card-soft p-5 text-center text-muted"><i class="bi bi-house-door fs-1"></i><p>No farms yet. Add your first farm.</p></div>} else {
+<div class="table-card"><table class="table table-hover mb-0" id="t"><thead><tr><th>Name</th><th>Location</th><th>Area (acres)</th><th></th></tr></thead><tbody>
+@foreach (var f in Model) {<tr><td><a asp-action="Details" asp-route-id="@f.Id">@f.Name</a></td><td>@f.Location</td><td>@f.TotalAreaAcres</td><td class="text-end"><form asp-action="Delete" asp-route-id="@f.Id" method="post" data-confirm="Delete this farm?"><button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button></form></td></tr>}</tbody></table></div>}

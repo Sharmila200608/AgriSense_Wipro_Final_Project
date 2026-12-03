@@ -1,0 +1,5 @@
+@model List<Field>
+@foreach (var f in Model) {<tr><td>@f.Name</td><td>@f.FarmName</td><td>@f.AreaAcres</td><td>@f.SoilType</td>
+<td>@foreach (var c in f.Crops) {<span class="badge text-bg-success me-1">@c.Name</span>}@if (!f.Crops.Any()) {<span class="text-muted">@(f.CropName ?? "-")</span>}</td>
+<td class="text-end"><form asp-action="Delete" asp-route-id="@f.Id" method="post" data-confirm="Delete this field?"><button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button></form></td></tr>}
+@if (!Model.Any()) {<tr><td colspan="6" class="text-center text-muted py-4">No fields found.</td></tr>}

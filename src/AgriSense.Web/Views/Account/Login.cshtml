@@ -1,0 +1,14 @@
+@model LoginVm
+@inject IWebHostEnvironment Env
+@{ ViewData["Title"] = "Sign in"; }
+<div class="auth-wrap"><div class="row g-0">
+<div class="col-md-5 d-none d-md-block"><div class="auth-art h-100"><div class="eyebrow mb-2">Welcome back</div><h2>Your fields are waiting.</h2><p class="opacity-75 mb-0">Sign in to see soil results, weather and your latest advisories.</p></div></div>
+<div class="col-md-7"><div class="auth-form"><h3 class="mb-4">Sign in</h3>
+<form method="post"><div asp-validation-summary="All" class="text-danger small"></div>
+<div class="mb-3"><label class="form-label">Email</label><input asp-for="Email" type="email" class="form-control"></div>
+<div class="mb-3"><label class="form-label">Password</label><input asp-for="Password" class="form-control"></div>
+<button class="btn btn-leaf w-100">Sign in</button></form>
+<p class="text-center small mt-3 mb-0">New here? <a asp-action="Register">Create a farmer account</a></p>
+@if (Env.IsDevelopment()) {<hr><div class="small text-muted mb-1">Demo accounts (click to fill email; passwords in README):</div>
+<div class="d-flex gap-1 flex-wrap"><button type="button" class="btn btn-sm btn-outline-success" data-fill="farmer@agrisense.local">Farmer</button><button type="button" class="btn btn-sm btn-outline-success" data-fill="agronomist@agrisense.local">Agronomist</button><button type="button" class="btn btn-sm btn-outline-success" data-fill="admin@agrisense.local">Admin</button></div>}
+</div></div></div></div>

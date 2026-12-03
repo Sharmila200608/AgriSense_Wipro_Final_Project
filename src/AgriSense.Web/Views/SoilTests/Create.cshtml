@@ -1,0 +1,12 @@
+@model SoilTest
+@{ ViewData["Title"] = "Add soil test"; }
+<div class="page-head"><h3>Add soil test</h3></div>
+<div class="card-soft p-4 col-lg-6"><form method="post"><div asp-validation-summary="All" class="text-danger small"></div>
+<div class="mb-3"><label class="form-label">Field</label><select asp-for="FieldId" asp-items="(SelectList)ViewBag.Fields" class="form-select"></select></div>
+<div class="mb-3"><label class="form-label">Sample date</label><input asp-for="SampleDate" class="form-control"></div>
+<div class="mb-3"><label class="form-label">pH (0-14)</label><input asp-for="PH" class="form-control"></div>
+<div class="row"><div class="col-md-4 mb-3"><label class="form-label">N kg/ha</label><input asp-for="NitrogenKgHa" class="form-control"></div>
+<div class="col-md-4 mb-3"><label class="form-label">P kg/ha</label><input asp-for="PhosphorusKgHa" class="form-control"></div>
+<div class="col-md-4 mb-3"><label class="form-label">K kg/ha</label><input asp-for="PotassiumKgHa" class="form-control"></div></div>
+<div class="mb-3"><label class="form-label">Moisture % (optional)</label><input asp-for="MoisturePercent" class="form-control"></div>
+<button class="btn btn-leaf">Save and generate advisory</button> <a class="btn btn-light" asp-action="Index">Cancel</a></form></div>

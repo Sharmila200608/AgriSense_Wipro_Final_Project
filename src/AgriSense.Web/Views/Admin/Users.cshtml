@@ -1,0 +1,8 @@
+@model List<UserRow>
+@{ ViewData["Title"] = "Admin"; }
+<div class="page-head"><h3><i class="bi bi-shield-lock text-success"></i> Users and imports</h3></div>
+<div class="table-card mb-4"><table class="table mb-0"><thead><tr><th>Email</th><th>Name</th><th>Roles</th></tr></thead><tbody>
+@foreach (var u in Model) {<tr><td>@u.Email</td><td>@u.Name</td><td><span class="badge text-bg-success">@u.Roles</span></td></tr>}</tbody></table></div>
+<h5>Recent weather imports</h5>
+<div class="table-card"><table class="table mb-0"><thead><tr><th>When (UTC)</th><th>File</th><th>Rows</th><th>Imported</th><th>Duplicates</th><th>Errors</th></tr></thead><tbody>
+@foreach (var i in (List<ImportBatch>)ViewBag.Imports) {<tr><td>@i.At.ToString("yyyy-MM-dd HH:mm")</td><td>@i.FileName</td><td>@i.TotalRows</td><td>@i.Imported</td><td>@i.Duplicates</td><td>@i.Errors</td></tr>}</tbody></table></div>

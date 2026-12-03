@@ -1,0 +1,9 @@
+@model Crop
+@{ ViewData["Title"] = "Add crop"; }
+<div class="page-head"><h3>Add crop</h3></div>
+<div class="card-soft p-4 col-lg-5"><form method="post"><div asp-validation-summary="All" class="text-danger small"></div>
+<div class="mb-3"><label class="form-label">Name</label><input asp-for="Name" class="form-control"></div>
+<div class="mb-3"><label class="form-label">Category</label><input asp-for="Category" class="form-control"></div>
+<div class="mb-3"><label class="form-label">Growing days</label><input asp-for="GrowingDays" class="form-control"></div>
+<div class="form-check mb-3"><input asp-for="Active" class="form-check-input"><label class="form-check-label">Active</label></div>
+<button class="btn btn-leaf">Save</button> <a class="btn btn-light" asp-action="Index">Cancel</a></form></div>

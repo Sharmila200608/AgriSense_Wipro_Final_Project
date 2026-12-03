@@ -1,0 +1,12 @@
+@model ImportResultVm
+@{ ViewData["Title"] = "Import weather"; }
+<div class="page-head"><h3>Import weather CSV</h3><a class="btn btn-outline-success btn-sm" asp-action="Template"><i class="bi bi-download"></i> Template</a></div>
+<div class="row g-3"><div class="col-lg-5"><div class="card-soft p-4">
+<form method="post" enctype="multipart/form-data"><div asp-validation-summary="All" class="text-danger small"></div>
+<label class="form-label">CSV file (max 1 MB)</label><input type="file" name="file" accept=".csv" class="form-control mb-3" required>
+<button class="btn btn-leaf w-100"><i class="bi bi-upload"></i> Validate and import</button></form>
+<hr><small class="text-muted">Columns: <code>field,recorded_at,temperature_c,humidity_pct,rainfall_mm</code>. Field must match one of your field names. Rows with the same field and timestamp as an existing reading are skipped as duplicates.</small></div></div>
+<div class="col-lg-7">@if (Model.Done) {<div class="card-soft p-4"><h5>Import result</h5>
+<div class="row text-center mb-3"><div class="col"><div class="fs-3 text-success">@Model.Imported</div><small>Imported</small></div><div class="col"><div class="fs-3 text-warning">@Model.Duplicates</div><small>Duplicates skipped</small></div><div class="col"><div class="fs-3 text-danger">@Model.Errors.Count</div><small>Errors</small></div></div>
+@if (Model.Errors.Any()) {<ul class="small text-danger">@foreach (var e in Model.Errors) {<li>@e</li>}</ul>}
+<a asp-action="Index" class="btn btn-outline-success btn-sm">View readings</a></div>}</div></div>

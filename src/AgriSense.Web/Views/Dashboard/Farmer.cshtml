@@ -1,0 +1,22 @@
+@model DashboardVm
+@{ ViewData["Title"] = "Farmer dashboard"; }
+<div class="page-head"><div><h3><i class="bi bi-person-workspace text-success"></i> My farm dashboard</h3>@if (Model.PrevPage != null) {<small class="text-muted">Last visited: @Model.PrevPage</small>}</div>
+<div class="d-flex gap-2 flex-wrap"><a class="btn btn-leaf btn-sm" asp-controller="SoilTests" asp-action="Create"><i class="bi bi-plus-lg"></i> Soil test</a><a class="btn btn-outline-success btn-sm" asp-controller="Fields" asp-action="Create">Field</a><a class="btn btn-outline-success btn-sm" asp-controller="Activities" asp-action="Create">Activity</a><a class="btn btn-outline-success btn-sm" asp-controller="Weather" asp-action="Import">Import weather</a></div></div>
+<div class="row g-3 mb-4">@foreach (var k in new[] { ("bi-house-door","Farms",Model.Farms), ("bi-grid-3x3-gap","Fields",Model.Fields), ("bi-moisture","Soil tests",Model.SoilTests), ("bi-cloud-sun","Weather readings",Model.Readings), ("bi-journal-check","Activities",Model.Activities), ("bi-hourglass-split","Pending advisories",Model.Pending) }) {<partial name="_Kpi" model="k" />}</div>
+<div class="row g-3">
+<div class="col-lg-6"><div class="card-soft p-3"><h6>Soil pH (latest tests)</h6><div class="chart-box"><canvas id="phChart"></canvas></div></div></div>
+<div class="col-lg-6"><div class="card-soft p-3"><h6>Temperature (avg C) and rainfall (mm)</h6><div class="chart-box"><canvas id="wxChart"></canvas></div></div></div>
+<div class="col-lg-6"><div class="card-soft p-3"><h6>Advisory status</h6><div class="chart-box"><canvas id="stChart"></canvas></div></div></div>
+<div class="col-lg-6"><div class="card-soft p-3"><h6>Activities by type</h6><div class="chart-box"><canvas id="acChart"></canvas></div></div></div></div>
+<h5 class="mt-4">Recent advisories</h5>
+@if (!Model.Recent.Any()) {<p class="text-muted">None yet. Add a soil test to generate one.</p>}
+<div class="row g-3">@foreach (var a in Model.Recent) {<div class="col-md-6"><div class="card-soft p-3"><div class="d-flex justify-content-between"><strong>@a.FieldName</strong><status-badge status="@a.Status"></status-badge></div><small class="text-muted" style="white-space:pre-line">@a.Recommendation</small></div></div>}</div>
+@section Scripts {
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script><script src="~/js/charts.js"></script>
+<script>
+const D = { ph: @Html.Raw(Model.PhJson), st: @Html.Raw(Model.StatusJson), ac: @Html.Raw(Model.ActJson), wx: @Html.Raw(Model.WxJson) };
+mk('phChart', { type: 'line', data: { labels: D.ph.labels, datasets: [{ label: 'pH', data: D.ph.values, borderColor: '#16a34a', backgroundColor: '#16a34a33', fill: true, tension: .3 }] }, options: { maintainAspectRatio: false } }, !D.ph.labels.length);
+mk('wxChart', { data: { labels: D.wx.labels, datasets: [{ type: 'line', label: 'Temp C', data: D.wx.temp, borderColor: '#ef4444', tension: .3 }, { type: 'bar', label: 'Rain mm', data: D.wx.rain, backgroundColor: '#0ea5e988' }] }, options: { maintainAspectRatio: false } }, !D.wx.labels.length);
+mk('stChart', { type: 'doughnut', data: { labels: D.st.labels, datasets: [{ data: D.st.values, backgroundColor: pal }] }, options: { maintainAspectRatio: false } }, !D.st.labels.length);
+mk('acChart', { type: 'bar', data: { labels: D.ac.labels, datasets: [{ label: 'Count', data: D.ac.values, backgroundColor: '#16a34a' }] }, options: { maintainAspectRatio: false, plugins: { legend: { display: false } } } }, !D.ac.labels.length);
+</script>}

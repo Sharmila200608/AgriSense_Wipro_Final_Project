@@ -1,0 +1,17 @@
+@model DashboardVm
+@{ ViewData["Title"] = "Admin dashboard"; }
+<div class="page-head"><div><h3><i class="bi bi-shield-lock text-success"></i> Administration</h3>@if (Model.PrevPage != null) {<small class="text-muted">Last visited: @Model.PrevPage</small>}</div><a class="btn btn-leaf btn-sm" asp-controller="Admin" asp-action="Users">Manage users</a></div>
+<div class="row g-3 mb-4">@foreach (var k in new[] { ("bi-people","Users",Model.Users), ("bi-house-door","Farms",Model.Farms), ("bi-grid-3x3-gap","Fields",Model.Fields), ("bi-lightbulb","Advisories",Model.TotalAdvisories), ("bi-check2-circle","Imports OK",Model.ImportsOk), ("bi-x-circle","Imports with errors",Model.ImportsFail) }) {<partial name="_Kpi" model="k" />}</div>
+<div class="row g-3">
+<div class="col-lg-5"><div class="card-soft p-3"><h6>Users by role</h6><div class="chart-box"><canvas id="roleChart"></canvas></div></div></div>
+<div class="col-lg-7"><div class="card-soft p-3"><h6>Advisory pipeline</h6><div class="chart-box"><canvas id="stChart"></canvas></div></div></div>
+<div class="col-12"><div class="table-card"><table class="table mb-0"><thead><tr><th>Recent weather imports (UTC)</th><th>File</th><th>Rows</th><th>Imported</th><th>Duplicates</th><th>Errors</th></tr></thead><tbody>
+@foreach (var i in Model.Imports) {<tr><td>@i.At.ToString("yyyy-MM-dd HH:mm")</td><td>@i.FileName</td><td>@i.TotalRows</td><td>@i.Imported</td><td>@i.Duplicates</td><td>@i.Errors</td></tr>}
+@if (!Model.Imports.Any()) {<tr><td colspan="6" class="text-muted">No imports yet.</td></tr>}</tbody></table></div></div></div>
+@section Scripts {
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script><script src="~/js/charts.js"></script>
+<script>
+const D = { roles: @Html.Raw(Model.RolesJson), st: @Html.Raw(Model.StatusJson) };
+mk('roleChart', { type: 'doughnut', data: { labels: D.roles.labels, datasets: [{ data: D.roles.values, backgroundColor: pal }] }, options: { maintainAspectRatio: false } }, !D.roles.values.some(v => v > 0));
+mk('stChart', { type: 'bar', data: { labels: D.st.labels, datasets: [{ label: 'Advisories', data: D.st.values, backgroundColor: '#16a34a' }] }, options: { maintainAspectRatio: false, plugins: { legend: { display: false } } } }, !D.st.labels.length);
+</script>}

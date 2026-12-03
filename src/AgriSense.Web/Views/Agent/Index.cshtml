@@ -1,0 +1,25 @@
+@using AgriSense.Web.Data
+@{ ViewData["Title"] = "Ask the agent"; var fields = (List<Field>)ViewBag.Fields ?? new List<Field>(); var res = ViewBag.Result as AgentResult; int sel = ViewBag.FieldId is int i ? i : 0; }
+<div class="page-head"><h3>Ask the agent</h3></div>
+<p class="text-muted">Pick a field. The agent reads its latest soil test and recent weather, searches the crop guides, and recommends irrigation and fertiliser.</p>
+<form method="post" class="row g-2 mb-4">
+  <div class="col-md-4"><select name="fieldId" class="form-select" required><option value="">Select a field...</option>
+    @foreach (var f in fields) {<option value="@f.Id" selected="@(f.Id == sel)">@f.Name</option>}</select></div>
+  <div class="col-md-6"><input name="question" maxlength="300" class="form-control" placeholder="Optional question, e.g. Should I irrigate this week?" value="@ViewBag.Question" /></div>
+  <div class="col-md-2"><button class="btn btn-success w-100">Get advice</button></div>
+</form>
+@if (ViewBag.Error != null) {<div class="alert alert-danger">@ViewBag.Error</div>}
+@if (res != null) {
+  <div class="card p-4 mb-3">
+    <h5>@res.FieldName <span class="badge bg-secondary">@res.Engine</span></h5>
+    <ul class="small text-muted">@foreach (var l in res.Facts) {<li>@l</li>}</ul>
+    @if (!string.IsNullOrWhiteSpace(res.Narrative)) {<p class="mt-2">@res.Narrative</p>}
+    <div class="row mt-2">
+      <div class="col-md-6"><h6>Irrigation</h6><ul>@foreach (var l in res.Irrigation) {<li>@l</li>}</ul></div>
+      <div class="col-md-6"><h6>Fertiliser</h6><ul>@foreach (var l in res.Fertiliser) {<li>@l</li>}</ul></div>
+    </div>
+    <p class="small text-muted mb-0">@res.Disclaimer</p>
+  </div>
+  <div class="card p-3"><h6>Sources used</h6>
+    @foreach (var c in res.Citations) {<p class="small mb-2"><b>@c.Source</b> &rsaquo; @c.Heading: @c.Excerpt</p>}</div>
+}

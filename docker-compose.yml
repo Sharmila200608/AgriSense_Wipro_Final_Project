@@ -1,0 +1,62 @@
+services:
+  sql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment: { ACCEPT_EULA: "Y", MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD}" }
+    ports: ["1433:1433"]
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+  auth:
+    build: { context: ., dockerfile: src/AgriSense.Auth/Dockerfile }
+    restart: on-failure
+    depends_on: [sql]
+    environment:
+      ConnectionStrings__Default: "Server=sql;Database=AgriSenseAuthDb;User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True"
+      Jwt__Key: "${JWT_KEY}"
+      Internal__ApiKey: "${INTERNAL_API_KEY}"
+  field:
+    build: { context: ., dockerfile: src/AgriSense.Field/Dockerfile }
+    restart: on-failure
+    depends_on: [sql]
+    environment:
+      ConnectionStrings__Default: "Server=sql;Database=AgriSenseFieldDb;User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True"
+      Jwt__Key: "${JWT_KEY}"
+      Internal__ApiKey: "${INTERNAL_API_KEY}"
+      Redis__Connection: "redis:6379"
+      Events__LocalHandlerUrl: "http://advisory:8080"
+      ServiceBus__ConnectionString: "${SERVICEBUS_CONNECTION:-}"
+  sensor:
+    build: { context: ., dockerfile: src/AgriSense.Sensor/Dockerfile }
+    restart: on-failure
+    depends_on: [sql]
+    environment:
+      ConnectionStrings__Default: "Server=sql;Database=AgriSenseSensorDb;User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True"
+      Jwt__Key: "${JWT_KEY}"
+      Internal__ApiKey: "${INTERNAL_API_KEY}"
+      Services__Field: "http://field:8080"
+  advisory:
+    build: { context: ., dockerfile: src/AgriSense.Advisory/Dockerfile }
+    restart: on-failure
+    depends_on: [sql]
+    environment:
+      ConnectionStrings__Default: "Server=sql;Database=AgriSenseAdvisoryDb;User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True"
+      Jwt__Key: "${JWT_KEY}"
+      Internal__ApiKey: "${INTERNAL_API_KEY}"
+      ServiceBus__ConnectionString: "${SERVICEBUS_CONNECTION:-}"
+      KeyVault__Uri: "${KEYVAULT_URI:-}"
+      Features__RegionalLanguageAdvisories: "${REGIONAL_ADVISORIES:-true}"
+      Services__Field: "http://field:8080"
+      Services__Sensor: "http://sensor:8080"
+      Agent__AnthropicApiKey: "${ANTHROPIC_API_KEY:-}"
+  gateway:
+    build: { context: ., dockerfile: src/AgriSense.Gateway/Dockerfile }
+    environment:
+      Ocelot__File: ocelot.docker.json
+    depends_on: [auth, field, sensor, advisory]
+  web:
+    build: { context: ., dockerfile: src/AgriSense.Web/Dockerfile }
+    ports: ["5080:8080"]
+    environment:
+      Api__BaseUrl: "http://gateway:8080"
+      Features__RegionalLanguageAdvisories: "${REGIONAL_ADVISORIES:-true}"
+    depends_on: [gateway]

@@ -1,0 +1,8 @@
+@model List<Field>
+@{ ViewData["Title"] = "Fields"; }
+<div class="page-head"><h3>Fields</h3><div class="d-flex gap-2"><input id="q" value="@ViewBag.Q" class="form-control form-control-sm" placeholder="Live search (AJAX)..."><a class="btn btn-leaf btn-sm text-nowrap" asp-action="Create"><i class="bi bi-plus-lg"></i> Add field</a></div></div>
+<div class="table-card"><table class="table table-hover mb-0"><thead><tr><th>Field</th><th>Farm</th><th>Acres</th><th>Soil</th><th>Crops</th><th></th></tr></thead><tbody id="rows"><partial name="_FieldRows" model="Model" /></tbody></table></div>
+@section Scripts {<script>
+const q = document.getElementById('q'); let t;
+q.addEventListener('input', () => { clearTimeout(t); t = setTimeout(async () => { const r = await fetch('/Fields/Search?q=' + encodeURIComponent(q.value)); document.getElementById('rows').innerHTML = await r.text(); }, 250); });
+</script>}

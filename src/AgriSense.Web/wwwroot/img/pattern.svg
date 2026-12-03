@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 900" preserveAspectRatio="xMidYMid slice">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#052e16"/><stop offset="1" stop-color="#166534"/></linearGradient>
+<pattern id="leaf" width="90" height="90" patternUnits="userSpaceOnUse"><path d="M45 15C65 25 70 50 45 70C20 50 25 25 45 15Z" fill="#4ade80" fill-opacity=".10"/><path d="M45 20V68" stroke="#bbf7d0" stroke-opacity=".12" stroke-width="2"/></pattern></defs>
+<rect width="800" height="900" fill="url(#g)"/><rect width="800" height="900" fill="url(#leaf)"/>
+<path d="M0 720C200 650 420 720 800 640V900H0Z" fill="#22c55e" fill-opacity=".25"/><path d="M0 800C250 740 500 810 800 750V900H0Z" fill="#4ade80" fill-opacity=".3"/>
+</svg>

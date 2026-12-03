@@ -1,0 +1,15 @@
+@model Farm
+@{ ViewData["Title"] = Model.Name; var rows = (List<FieldSummary>)ViewBag.Fields; }
+<div class="page-head"><h3>@Model.Name</h3><a class="btn btn-light btn-sm" asp-action="Index">Back</a></div>
+<p class="text-muted"><i class="bi bi-geo-alt"></i> @Model.Location - @Model.TotalAreaAcres acres</p>
+<div class="table-card"><table class="table mb-0"><thead><tr><th>Field</th><th>Acres</th><th>Last soil test</th><th>Tests</th><th>Activities</th><th>Report</th></tr></thead><tbody>
+@foreach (var r in rows) {<tr><td>@r.FieldName</td><td>@r.AreaAcres</td><td>@(r.LastSoilTestAt?.ToString("yyyy-MM-dd") ?? "never")</td><td>@r.SoilTestCount</td><td>@r.ActivityCount</td>
+<td><button class="btn btn-sm btn-outline-success" data-report="@r.FieldId">Load</button><div class="small text-muted" id="rep@(r.FieldId)"></div></td></tr>}
+@if (!rows.Any()) {<tr><td colspan="6" class="text-muted">No fields on this farm.</td></tr>}</tbody></table></div>
+<small class="text-muted">Summary comes from SQL view vw_FieldSummary; "Load" calls stored procedure sp_FieldReport via AJAX.</small>
+@section Scripts {<script>
+document.querySelectorAll('[data-report]').forEach(b => b.addEventListener('click', async () => {
+  const r = await fetch('/Fields/Report?id=' + b.dataset.report); const d = await r.json();
+  document.getElementById('rep' + b.dataset.report).textContent = 'avg pH ' + (d.avgPH ?? 'n/a') + ' | soil tests ' + d.soilTestCount + ' | activities ' + d.activityCount + ' | yield ' + d.totalYieldKg + ' kg';
+}));
+</script>}

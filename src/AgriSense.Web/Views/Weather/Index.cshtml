@@ -1,0 +1,16 @@
+@model List<WeatherReading>
+@{ ViewData["Title"] = "Weather"; }
+<div class="page-head"><h3>Weather readings</h3><div class="d-flex gap-2 flex-wrap">
+<form method="get"><select name="fieldId" class="form-select form-select-sm" onchange="this.form.submit()"><option value="">All fields</option>
+@foreach (var f in (List<Field>)ViewBag.Fields) {<option value="@f.Id" selected="@((int?)ViewBag.FieldId == f.Id)">@f.Name</option>}</select></form>
+<a class="btn btn-outline-success btn-sm" asp-action="Template"><i class="bi bi-download"></i> CSV template</a><a class="btn btn-leaf btn-sm" asp-action="Import"><i class="bi bi-upload"></i> Import CSV</a></div></div>
+@if (!Model.Any()) {<div class="card-soft p-5 text-center text-muted"><i class="bi bi-cloud-sun fs-1"></i><p>No weather readings yet. Import a CSV.</p></div>} else {
+<div class="card-soft p-3 mb-3"><div class="chart-box"><canvas id="wx"></canvas></div></div>
+<div class="table-card"><table class="table table-hover mb-0"><thead><tr><th>Field</th><th>Recorded</th><th>Temp C</th><th>Humidity %</th><th>Rain mm</th><th>Source</th></tr></thead><tbody>
+@foreach (var w in Model) {<tr><td>@w.FieldName</td><td>@w.RecordedAt.ToString("yyyy-MM-dd HH:mm")</td><td>@w.TemperatureC</td><td>@w.HumidityPct</td><td>@w.RainfallMm</td><td><small class="text-muted">@w.Source</small></td></tr>}</tbody></table></div>}
+@section Scripts {
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+const c = document.getElementById('wx');
+if (c) new Chart(c, { data: { labels: @Html.Raw((string)ViewBag.Labels), datasets: [{ type: 'line', label: 'Temp C', data: @Html.Raw((string)ViewBag.Temps), borderColor: '#ef4444', tension: .3 }, { type: 'bar', label: 'Rain mm', data: @Html.Raw((string)ViewBag.Rain), backgroundColor: '#0ea5e988' }] }, options: { maintainAspectRatio: false } });
+</script>}

@@ -1,0 +1,11 @@
+@model Field
+@{ ViewData["Title"] = "Add field"; }
+<div class="page-head"><h3>Add field</h3></div>
+<div class="card-soft p-4 col-lg-6"><form method="post"><div asp-validation-summary="All" class="text-danger small"></div>
+<div class="mb-3"><label class="form-label">Farm</label><select asp-for="FarmId" asp-items="(SelectList)ViewBag.Farms" class="form-select"></select></div>
+<div class="mb-3"><label class="form-label">Name</label><input asp-for="Name" class="form-control"></div>
+<div class="mb-3"><label class="form-label">Area (acres)</label><input asp-for="AreaAcres" class="form-control"></div>
+<div class="mb-3"><label class="form-label">Soil type</label><input asp-for="SoilType" class="form-control"></div>
+<div class="mb-3"><label class="form-label">Crops (hold Ctrl to select several)</label><select name="cropIds" multiple class="form-select">@foreach (var c in (List<Crop>)ViewBag.Crops) {<option value="@c.Id">@c.Name (@c.Category)</option>}</select></div>
+<div class="row"><div class="col-6 mb-2"><label class="form-label">Latitude (optional)</label><input asp-for="Latitude" class="form-control"></div><div class="col-6 mb-2"><label class="form-label">Longitude (optional)</label><input asp-for="Longitude" class="form-control"></div></div>
+<button class="btn btn-leaf">Save</button> <a class="btn btn-light" asp-action="Index">Cancel</a></form></div>

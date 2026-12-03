@@ -1,0 +1,16 @@
+@model List<Advisory>
+@{ ViewData["Title"] = "Advisories"; bool ta = (string)ViewBag.Lang == "ta"; }
+<style>[lang=ta]{font-family:"Noto Sans Tamil","Latin Modern Sans",system-ui,sans-serif;line-height:1.7}</style>
+<div class="page-head"><h3>@(ta ? "ஆலோசனைகள்" : "Advisories")</h3>
+@if ((bool)ViewBag.LangFlag) {<div class="btn-group btn-group-sm me-2" role="group" aria-label="Language"><a class="btn btn-@(!ta ? "dark" : "outline-dark")" asp-action="Index" asp-route-status="@ViewBag.Status" asp-route-lang="en">English</a><a class="btn btn-@(ta ? "dark" : "outline-dark")" asp-action="Index" asp-route-status="@ViewBag.Status" asp-route-lang="ta">தமிழ்</a></div>}
+<div class="btn-group btn-group-sm">
+@foreach (var s in new[] { "", "PendingReview", "Approved", "Rejected" }) {<a class="btn btn-@((string)ViewBag.Status == s || (s == "" && string.IsNullOrEmpty((string)ViewBag.Status)) ? "success" : "outline-success")" asp-action="Index" asp-route-status="@s">@(s == "" ? "All" : s)</a>}</div></div>
+@if (!Model.Any()) {<div class="card-soft p-5 text-center text-muted"><i class="bi bi-lightbulb fs-1"></i><p>No advisories. Add a soil test to generate one.</p></div>}
+@foreach (var a in Model) {
+<div class="card-soft p-4 mb-3"><div class="d-flex justify-content-between flex-wrap gap-2"><h5 class="mb-0" lang="@(a.Language == "ta" ? "ta" : "en")">@a.Title</h5>
+<status-badge status="@a.Status"></status-badge></div>
+<p class="mt-3" style="white-space:pre-line" lang="@(a.Language == "ta" ? "ta" : "en")">@a.Recommendation</p>
+@if (ta && a.Language != "ta") {<p class="small text-muted">Tamil version not available for this advisory (created before the language flag was enabled).</p>}
+<small class="text-muted"><b>@(a.Language == "ta" ? "காரணம்:" : "Why:")</b> <span lang="@(a.Language == "ta" ? "ta" : "en")">@a.Reasoning</span><br><b>Engine:</b> @a.Engine | @a.CreatedAt.ToString("yyyy-MM-dd HH:mm") UTC | @(a.ReviewedBy != null ? "Reviewed by " + a.ReviewedBy : "Software-generated, not yet agronomist-approved")</small>
+@if (User.IsInRole("Agronomist") || User.IsInRole("Admin")) {<form asp-action="Review" method="post" class="mt-3"><input type="hidden" name="id" value="@a.Id">
+<button name="approve" value="true" class="btn btn-sm btn-success"><i class="bi bi-check-lg"></i> Approve</button> <button name="approve" value="false" class="btn btn-sm btn-outline-danger"><i class="bi bi-x-lg"></i> Reject</button></form>}</div>}

@@ -1,0 +1,9 @@
+@model List<SoilTest>
+@{ ViewData["Title"] = "Soil tests"; }
+<div class="page-head"><h3>Soil tests</h3><div class="d-flex gap-2"><input class="form-control form-control-sm" placeholder="Search..." data-filter="#t"><a class="btn btn-leaf btn-sm text-nowrap" asp-action="Create"><i class="bi bi-plus-lg"></i> Add soil test</a></div></div>
+@if (!Model.Any()) {<div class="card-soft p-5 text-center text-muted"><i class="bi bi-moisture fs-1"></i><p>No soil tests yet.</p></div>} else {
+<div class="table-card"><table class="table table-hover mb-0" id="t"><thead><tr><th>Field</th><th>Date</th><th>pH</th><th>Status</th><th>N</th><th>P</th><th>K</th><th>Moisture %</th></tr></thead><tbody>
+@foreach (var t in Model) {<tr><td>@t.FieldName</td><td>@t.SampleDate.ToString("yyyy-MM-dd")</td><td>@t.PH</td>
+<td><span class="badge text-bg-@(t.PH<5.5?"warning":t.PH>7.5?"danger":"success")">@(t.PH<5.5?"Acidic":t.PH>7.5?"Alkaline":"Balanced")</span></td>
+<td>@(t.NitrogenKgHa?.ToString() ?? "n/a")</td><td>@(t.PhosphorusKgHa?.ToString() ?? "n/a")</td><td>@(t.PotassiumKgHa?.ToString() ?? "n/a")</td><td>@(t.MoisturePercent?.ToString() ?? "n/a")</td></tr>}</tbody></table></div>
+<small class="text-muted">N/P/K in kg/ha. "n/a" = not recorded (not zero). pH bands are generic, not crop-specific.</small>}

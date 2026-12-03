@@ -1,0 +1,8 @@
+@model Farm
+@{ ViewData["Title"] = "Add farm"; }
+<div class="page-head"><h3>Add farm</h3></div>
+<div class="card-soft p-4 col-lg-6"><form method="post"><div asp-validation-summary="All" class="text-danger small"></div>
+<div class="mb-3"><label class="form-label">Name</label><input asp-for="Name" class="form-control"></div>
+<div class="mb-3"><label class="form-label">Location</label><input asp-for="Location" class="form-control"></div>
+<div class="mb-3"><label class="form-label">Total area (acres)</label><input asp-for="TotalAreaAcres" class="form-control"></div>
+<button class="btn btn-leaf">Save</button> <a class="btn btn-light" asp-action="Index">Cancel</a></form></div>

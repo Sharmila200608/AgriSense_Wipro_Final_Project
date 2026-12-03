@@ -1,0 +1,10 @@
+@model AgriActivity
+@{ ViewData["Title"] = "Record activity"; }
+<div class="page-head"><h3>Record activity</h3></div>
+<div class="card-soft p-4 col-lg-6"><form method="post"><div asp-validation-summary="All" class="text-danger small"></div>
+<div class="mb-3"><label class="form-label">Field</label><select asp-for="FieldId" asp-items="(SelectList)ViewBag.Fields" class="form-select"></select></div>
+<div class="mb-3"><label class="form-label">Type</label><select asp-for="Type" asp-items="(SelectList)ViewBag.TypeList" class="form-select"></select></div>
+<div class="mb-3"><label class="form-label">Date</label><input asp-for="Date" class="form-control"></div>
+<div class="row"><div class="col-6 mb-3"><label class="form-label">Quantity (optional)</label><input asp-for="Quantity" class="form-control"></div><div class="col-6 mb-3"><label class="form-label">Unit</label><input asp-for="Unit" class="form-control" placeholder="mm, kg, L"></div></div>
+<div class="mb-3"><label class="form-label">Notes</label><textarea asp-for="Notes" class="form-control" rows="2"></textarea></div>
+<button class="btn btn-leaf">Save</button> <a class="btn btn-light" asp-action="Index">Cancel</a></form></div>

@@ -1,0 +1,23 @@
+bin/
+obj/
+*.db
+
+# secrets (M3)
+local.settings.json
+.env
+__azurite*
+AzuriteConfig
+__blobstorage__/
+__queuestorage__/
+.postman/
+postman/globals/
+
+
+.postman/
+postman/collections/
+postman/documents/
+postman/environments/
+postman/flows/
+postman/globals/
+postman/mocks/
+postman/specs/

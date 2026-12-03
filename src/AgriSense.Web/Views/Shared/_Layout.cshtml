@@ -1,0 +1,51 @@
+@{ var c = (string)ViewContext.RouteData.Values["controller"]; string A(string n) => c == n ? "active" : "";
+   var role = User.IsInRole("Admin") ? "Admin" : User.IsInRole("Agronomist") ? "Agronomist" : "Farmer"; }
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>@(ViewData["Title"] ?? "AgriSense") - AgriSense</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600&family=Noto+Sans+Tamil:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link href="~/css/site.css" rel="stylesheet"></head>
+<body class="d-flex flex-column min-vh-100">
+<header class="site-header sticky-top"><nav class="navbar navbar-expand-xl container py-2">
+<a class="navbar-brand" asp-controller="Home" asp-action="Index"><span class="brand-logo"><i class="bi bi-flower2"></i></span><span><span class="brand-name">AgriSense</span><span class="brand-tag">From soil data to smarter fields</span></span></a>
+<button class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#nav"><span class="navbar-toggler-icon"></span></button>
+<div class="collapse navbar-collapse" id="nav">
+@if (User.Identity.IsAuthenticated) {
+<ul class="navbar-nav mx-auto">
+<li><a class="nav-link @A("Dashboard")" asp-controller="Dashboard" asp-action="Index">Dashboard</a></li>
+<li><a class="nav-link @A("Farms")" asp-controller="Farms" asp-action="Index">Farms</a></li>
+<li><a class="nav-link @A("Fields")" asp-controller="Fields" asp-action="Index">Fields</a></li>
+<li><a class="nav-link @A("SoilTests")" asp-controller="SoilTests" asp-action="Index">Soil Tests</a></li>
+<li><a class="nav-link @A("Crops")" asp-controller="Crops" asp-action="Index">Crops</a></li>
+<li><a class="nav-link @A("Weather")" asp-controller="Weather" asp-action="Index">Weather</a></li>
+<li><a class="nav-link @A("Activities")" asp-controller="Activities" asp-action="Index">Activities</a></li>
+<li><a class="nav-link @A("Yield")" asp-controller="Yield" asp-action="Index">Yield</a></li>
+<li><a class="nav-link @A("Advisories")" asp-controller="Advisories" asp-action="Index">Advisories</a></li>
+<li><a class="nav-link @A("Agent")" asp-controller="Agent" asp-action="Index">Ask Agent</a></li>
+@if (User.IsInRole("Admin")) {<li><a class="nav-link @A("Admin")" asp-controller="Admin" asp-action="Users">Admin</a></li>}
+</ul>
+<div class="d-flex gap-2 align-items-center"><span class="pill"><i class="bi bi-person-fill"></i> @User.Identity.Name <span class="badge text-bg-success">@role</span></span>
+<form asp-controller="Account" asp-action="Logout" method="post"><button class="pill">Logout</button></form></div>
+} else {
+<ul class="navbar-nav mx-auto"><li><a class="nav-link" href="/#crops">Crops</a></li><li><a class="nav-link" href="/#features">Features</a></li><li><a class="nav-link" href="/#how">How it works</a></li><li><a class="nav-link" href="/#roles">Roles</a></li></ul>
+<div class="d-flex gap-2"><a class="pill" asp-controller="Account" asp-action="Login">Sign in</a><a class="btn btn-leaf btn-sm" asp-controller="Account" asp-action="Register">Get started</a></div>
+}
+</div></nav></header>
+<main class="flex-grow-1">
+@if (TempData["ok"] != null || TempData["err"] != null) {<div class="container mt-3">
+@if (TempData["ok"] != null) {<div class="alert alert-success alert-dismissible fade show"><i class="bi bi-check-circle"></i> @TempData["ok"]<button class="btn-close" data-bs-dismiss="alert"></button></div>}
+@if (TempData["err"] != null) {<div class="alert alert-danger alert-dismissible fade show"><i class="bi bi-exclamation-triangle"></i> @TempData["err"]<button class="btn-close" data-bs-dismiss="alert"></button></div>}</div>}
+@if (c == "Home" && ViewContext.RouteData.Values["action"]?.ToString() == "Index") { @RenderBody() } else { <div class="container py-4">@RenderBody()</div> }
+</main>
+<footer class="site-footer pt-5 pb-3 mt-5"><div class="container"><div class="row g-4">
+<div class="col-md-5"><div class="serif"><i class="bi bi-flower2"></i> AgriSense</div><p class="small mt-2">Farm field advisory that turns soil tests, weather and activity records into clear, explainable recommendations. Decision support only: always confirm with an agronomist.</p></div>
+<div class="col-md-3"><h6>Explore</h6><ul class="list-unstyled small"><li><a href="/#crops">Crops</a></li><li><a href="/#features">Features</a></li><li><a href="/#how">How it works</a></li><li><a asp-controller="Account" asp-action="Register">Register</a></li></ul></div>
+<div class="col-md-4"><h6>For developers</h6><ul class="list-unstyled small"><li><a href="/health">Health check</a></li><li>REST API: <code>/api/auth/token</code></li><li>ASP.NET Core, EF Core, SQL Server</li></ul></div></div>
+<hr class="border-success"><div class="small text-center">&copy; @DateTime.Now.Year AgriSense. Academic capstone project.</div></div></footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/jquery.validate.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jquery-validation-unobtrusive@4.0.0/dist/jquery.validate.unobtrusive.min.js"></script>
+@await RenderSectionAsync("Scripts", required: false)
+<script src="~/js/site.js"></script></body></html>

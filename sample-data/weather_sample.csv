@@ -1,0 +1,6 @@
+field,recorded_at,temperature_c,humidity_pct,rainfall_mm
+North Field,2026-10-20 06:00,27.5,72,0
+North Field,2026-10-21 06:00,28.1,70,2.4
+River Plot,2026-10-21 06:00,26.4,78,5.0
+River Plot,2026-10-22 06:00,999,70,0
+Unknown Field,2026-10-22 06:00,27,70,0

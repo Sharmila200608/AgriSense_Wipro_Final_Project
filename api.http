@@ -1,0 +1,153 @@
+# AgriSense API tests for VS Code.
+# Install once:  code --install-extension humao.rest-client
+# Start the services (run-all.bat), then click "Send Request" above any request.
+# Everything goes through the gateway (port 5100), the same URL the web app uses.
+
+@base = http://localhost:5100
+
+### ---------- 1. LOGIN (run this first; the token is reused below) ----------
+# @name login
+POST {{base}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "farmer@agrisense.local", "password": "Demo@12345" }
+
+###
+@token = {{login.response.body.token}}
+
+### Who am I
+GET {{base}}/api/auth/me
+Authorization: Bearer {{token}}
+
+### ---------- M1 : farms, fields, crops ----------
+GET {{base}}/api/farms
+Authorization: Bearer {{token}}
+
+###
+GET {{base}}/api/fields
+Authorization: Bearer {{token}}
+
+### Field summary (SQL view)
+GET {{base}}/api/fields/summary
+Authorization: Bearer {{token}}
+
+### Field report (stored procedure)
+GET {{base}}/api/fields/1/report
+Authorization: Bearer {{token}}
+
+### Crops (Redis/in-memory cache: send twice, check the X-Cache header)
+GET {{base}}/api/crops
+Authorization: Bearer {{token}}
+
+### ---------- M1 : soil tests (creating one also raises SoilTestAdded -> advisory) ----------
+GET {{base}}/api/soiltests?fieldId=1
+Authorization: Bearer {{token}}
+
+###
+POST {{base}}/api/soiltests
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "fieldId": 1, "sampleDate": "2026-12-01", "pH": 6.4, "nitrogenKgHa": 200, "phosphorusKgHa": 15, "potassiumKgHa": 150, "moisturePercent": 18 }
+
+### Validation check: pH 15 must return 400
+POST {{base}}/api/soiltests
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "fieldId": 1, "sampleDate": "2026-12-01", "pH": 15 }
+
+### ---------- M1 : activities and yield ----------
+GET {{base}}/api/activities
+Authorization: Bearer {{token}}
+
+###
+POST {{base}}/api/activities
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "fieldId": 1, "type": "Irrigation", "date": "2026-12-02", "quantity": 20, "unit": "mm", "notes": "Drip irrigation" }
+
+###
+GET {{base}}/api/yield/report
+Authorization: Bearer {{token}}
+
+### ---------- M1/M2 : weather ----------
+GET {{base}}/api/weather?fieldId=1
+Authorization: Bearer {{token}}
+
+### CSV import (uses sample-data/weather_sample.csv)
+POST {{base}}/api/weather/import
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=----AgriBoundary
+
+------AgriBoundary
+Content-Disposition: form-data; name="file"; filename="weather_sample.csv"
+Content-Type: text/csv
+
+< ./sample-data/weather_sample.csv
+------AgriBoundary--
+
+### ---------- M2/M3 : advisories ----------
+GET {{base}}/api/advisories
+Authorization: Bearer {{token}}
+
+### M3: Tamil advisories (flag Features:RegionalLanguageAdvisories must be true)
+GET {{base}}/api/advisories?lang=ta
+Authorization: Bearer {{token}}
+
+### ---------- M4 : RAG agent ----------
+GET {{base}}/api/agent/guides
+Authorization: Bearer {{token}}
+
+###
+POST {{base}}/api/agent/recommend
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "fieldId": 1, "question": "Should I irrigate this week?" }
+
+### ---------- SECURITY CHECKS ----------
+### No token -> expect 401
+GET {{base}}/api/fields
+
+### Another farmer's field -> expect 404
+# @name login2
+POST {{base}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "farmer2@agrisense.local", "password": "Demo@12345" }
+
+###
+POST {{base}}/api/agent/recommend
+Authorization: Bearer {{login2.response.body.token}}
+Content-Type: application/json
+
+{ "fieldId": 1 }
+
+### Farmer reviewing an advisory -> expect 403
+POST {{base}}/api/advisories/1/review
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "approve": true }
+
+### Agronomist reviewing an advisory -> expect 200
+# @name loginAgro
+POST {{base}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "agronomist@agrisense.local", "password": "Demo@12345" }
+
+###
+POST {{base}}/api/advisories/1/review
+Authorization: Bearer {{loginAgro.response.body.token}}
+Content-Type: application/json
+
+{ "approve": true }
+
+### ---------- Health and public (no token needed; also works in the browser) ----------
+GET {{base}}/api/public/stats
+
+###
+GET http://localhost:5104/health
